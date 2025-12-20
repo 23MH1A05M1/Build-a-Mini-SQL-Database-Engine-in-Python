@@ -26,7 +26,7 @@ The purpose of this project is to understand how:
 - User-friendly error handling
 - Docker support
 ---------------------------------------------------
----
+
 
 ## Project Structure
 
