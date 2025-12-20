@@ -1,219 +1,268 @@
-# Mini SQL Database Engine in Python
+# Build a Mini SQL Database Engine (Python)
 
 ## Overview
 
-This project is a simplified, **in-memory SQL query engine** implemented in Python.
+This project is a simplified **in-memory SQL query engine** built using Python.  
+It allows users to load CSV files and execute basic SQL queries without using any external database.
 
-It loads data from CSV files, parses a restricted subset of SQL, and executes queries on data stored entirely in memory.
-
-The goal of this project is to:
-
-- Demystify how a database processes basic `SELECT` queries
-- Practice data parsing, filtering, and aggregation logic
-- Understand query execution without relying on an actual database engine
-
----
-
-## Key Features
-
-- Load CSV files into memory as a list of dictionaries (one dictionary per row)
-- Support for `SELECT`, `FROM`, optional single-condition `WHERE`, and `COUNT` aggregation
-- Interactive command-line REPL for executing SQL-like queries
-- Clear and user-friendly error messages for invalid syntax and unsupported queries
+The purpose of this project is to understand how:
+- SQL queries are parsed
+- Data is filtered and projected
+- Aggregation functions like `COUNT()` work internally
+- A query execution engine is designed from scratch
 
 ---
 
+## Features
 
-```markdown
+- Load CSV files into memory using Python
+- Store table data as a list of dictionaries
+- Support basic SQL operations:
+  - `SELECT`
+  - `FROM`
+  - `WHERE` (single condition)
+  - `COUNT()` aggregation
+- Interactive command-line interface (REPL)
+- User-friendly error handling
+- Docker support
+---------------------------------------------------
+---
+
 ## Project Structure
-mini_sql_engine/
+
+  BUILD-A-MINI-SQL-DATABASE/
 │
-├── cli.py            # Command-line REPL, entry point
-├── parser.py         # Small SQL parser for restricted grammar
-├── engine.py         # In-memory query execution engine
-├── Dockerfile        # Container image definition
-├── employees.csv
-├── sales.csv
-├── sensors.csv
-├── users.csv
-├── mixed_types.csv
+├── cli.py            # Command-line interface (REPL)
+├── parser.py         # SQL parsing logic
+├── engine.py         # Query execution engine
+├── Dockerfile        # Docker configuration
+├── orders.csv        # Sample dataset
+├── payments.csv      # Sample dataset
+├── products.csv      # Sample dataset
+├── students.csv      # Sample dataset
+├── users.csv         # Sample dataset
 └── README.md
----
-## Running the CLI Locally
 
--Ensure the CSV files you want to query (for example, orders.csv, users.csv)
--are in the same directory as cli.py.
+Each CSV file represents a table that can be queried using SQL.
 
-Start the CLI:
+---------------------------------------------------
+##  Requirements
 
-python cli.py
+ - Python 3.10 or above
 
+ - Docker (optional, for container execution)
 
-When prompted, enter the CSV filename:
+ --------------------------------------------------
 
-orders.csv
+ ###  Running the Project Locally
 
+ ##  Step 1: Navigate to the Project Folder
 
-You will then see the SQL prompt:
+- Make sure all CSV files are in the same directory as cli.py.
 
-mini-sql>
+##  Step 2: Start the CLI
 
+ ``` bash 
+  python cli.py
+```
 
-Enter SQL queries using the supported grammar
+## Step 3: Load a CSV File
+  When prompted, enter a CSV filename:
+``` bash
+ users.csv
+```
 
-Type exit or quit to leave the REPL
+## step 4: Run Queries
+   You will see the prompt:
+``` bash
+  mini-sql>
+```
+- Enter SQL queries
 
-Running with Docker
-Pull the Docker Image
-docker pull bhagyasri1805/mini-sql-engine
+- Type `exit` or `quit` to close the CLI
 
-Run the Container
-docker run -it bhagyasri1805/mini-sql-engine
+---------------------------------------------------
 
+### Running with Docker
 
-The container automatically runs:
+## Build the Docker Image
 
-python cli.py
+``` bash
+   docker build -t mini-sql-engine .
+```
 
+## Run the Container
 
-Inside the CLI:
+``` bash
+docker run -it mini-sql-engine
+```
+The CLI will start automatically inside the container.
 
-Enter the CSV filename (e.g., orders.csv)
+---------------------------------------------------
+## Supported SQL Syntax
 
-Run SQL queries at the mini-sql> prompt
+Only a limited subset of SQL is supported.
 
-Type exit or quit to stop the container
+### General Format
 
-Supported SQL Grammar
-
-The engine supports only a restricted subset of SQL.
-
-General Form
-SELECT <select_list>
+``` sql
+SELECT <columns>
 FROM <table_name>
 [WHERE <column> <operator> <value>];
+```
 
+- <table_name> = CSV filename without .csv
 
-<table_name> corresponds to the CSV filename without .csv
+- Only one table per query
 
-Only one table can be queried at a time
+- WHERE supports one condition only
 
-WHERE supports only one condition
+---------------------------------------------------
 
-SELECT (Projection)
-Select all columns
-SELECT * FROM students;
+## SELECT Clause
+**Select All Columns**
 
-Select specific columns
-SELECT id,name FROM students;
+``` sql
+SELECT * FROM users;
+```
 
-Rules
+**Select Specific Columns**
 
-Column names must exactly match CSV headers
+``` sql
+ SELECT name, email FROM users;
+```
 
-Non-existent columns produce:
+---------------------------------------------------
 
-Selected column not found: <name>
+### Rules
 
-FROM (Table Name)
+- Column names must match CSV headers exactly
 
-Table name is derived from the CSV filename without extension
+- Invalid column names return an error
 
-Unknown tables produce:
+---------------------------------------------------
 
-Unknown table: <name>
+## FROM Clause
 
+- Table name comes from the CSV file name
 
-Example:
+- CSV must exist in the project directory
 
+Example :
+``` sql
+SELECT * FROM products;
+```
+---------------------------------------------------
+
+## WHERE Clause
+
+### Support Operators
+
+-   `=`
+-   `!=`
+-   `>`
+-   `<`
+-   `>=`
+-   `<=`
+
+###  Supported Value Types
+
+- Numbers
+
+``` sql
+price > 500
+```
+
+- Strings (must be in quotes)
+
+``` sql
+name = 'laptop'
+```
+ ### Examples
+
+ ``` sql
+  SELECT * FROM students WHERE age > 18;
+  SELECT name FROM users WHERE country = 'India';
+  SELECT * FROM orders WHERE total_price >= 1000;
+  ```
+
+  -------------------------------------------------
+
+  ## Aggregation: COUNT()
+
+  ###  Count All Rows
+
+  ``` sql
+  SELECT COUNT(*) FROM users;
+  SELECT COUNT(*) FROM users WHERE country = 'India';
+```
+### Count Non-Empty Column Values
+
+ ``` sql
+  SELECT COUNT(age) FROM students;
+  SELECT COUNT(price) FROM products WHERE category = 'Electronics';
+```
+
+### Rules
+
+- COUNT(*) counts total filtered rows
+
+- COUNT(column) ignores empty or null values
+
+- Invalid column names produce clear errors
+
+---------------------------------------------------
+
+## Unsupported Features
+ 
+ - JOIN operations
+
+- GROUP BY, ORDER BY, LIMIT
+
+- INSERT, UPDATE, DELETE
+
+- Multiple WHERE conditions (AND, OR)
+
+- Multiple tables in one query
+
+- Functions other than COUNT()
+
+---------------------------------------------------
+
+## Example Queries
+
+``` sql 
 SELECT * FROM users;
 
-WHERE (Filtering)
-Pattern
-WHERE <column> <operator> <value>
+SELECT name, country FROM users;
 
-Supported Operators
+SELECT * FROM students WHERE age >= 21;
 
-=
+SELECT COUNT(*) FROM orders;
 
-!=
+SELECT COUNT(amount) FROM payments WHERE status = 'SUCCESS';
+```
 
->
+---------------------------------------------------
 
-<
+## Error Handling
 
->=
+The engine provides clear error messages for:
 
-<=
+- Invalid SQL syntax
 
-Value Types
+- Missing clauses
 
-Numbers: marks > 30
+- Unknown tables or columns
 
-Strings: name= 'Alice'
+- Unsupported operators
 
-Examples
-SELECT name, marks FROM students WHERE marks > 80;
-SELECT COUNT(*) FROM students;
+The application avoids Python tracebacks and keeps execution stable.
 
-Errors
-Column in WHERE not found: <name>
-Unsupported operator in WHERE
+---------------------------------------------------
 
-Aggregation: COUNT
-Count all rows
-SELECT COUNT(*) FROM students;
+### Conclusion
 
-Count non-empty column values
-SELECT COUNT(age) FROM students;
-
-Rules
-
-COUNT(*) → total filtered rows
-
-COUNT(column) → non-empty values only
-
-Missing column:
-
-Column not found for COUNT: <name>
-
-Unsupported Queries
-
-The following SQL features are intentionally not supported:
-
-JOIN, GROUP BY, ORDER BY, LIMIT
-
-INSERT, UPDATE, DELETE
-
-Multiple tables in one query
-
-Multiple WHERE conditions (AND / OR / NOT)
-
-Functions other than COUNT
-
-Aliases, subqueries, nested SELECTs
-
-Example Queries
-SELECT name FROM students WHERE age > 20;
-SELECT title FROM movies WHERE year > 2015;
-SELECT COUNT(*) FROM payments;
-
-Example Error Queries
-SELECT name, age WHERE age > 30;
-SELECT foo FROM students;
-SELECT * FROM students WHERE foo = 'X';
-SELECT * FROM students WHERE age >> 30;
-
-Error Handling Behavior
-
-The engine is designed to fail fast and clearly:
-
-Invalid syntax → clear error messages
-
-Non-existent tables or columns → informative messages
-
-Unexpected issues → handled gracefully without Python tracebacks
-
-This keeps the CLI stable, predictable, and user-friendly.
-
+This project demonstrates the core concepts behind SQL query execution using Python.
+It provides hands-on experience with parsing, filtering, aggregation, and CLI-based application design.
 
