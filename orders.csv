@@ -1,0 +1,5 @@
+order_id,customer,product,quantity,total_price
+101,Alice,Laptop,1,75000
+102,Bob,Phone,2,60000
+103,Charlie,Headphones,3,7500
+104,David,Table,1,12000

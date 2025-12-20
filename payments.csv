@@ -1,0 +1,6 @@
+id,user,method,amount,status
+1,Alice,UPI,5000,Success
+2,Bob,CreditCard,12000,Failed
+3,Charlie,DebitCard,3000,Success
+4,David,UPI,8000,Success
+5,Eva,NetBanking,15000,Success
